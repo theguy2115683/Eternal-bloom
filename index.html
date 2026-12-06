@@ -784,7 +784,7 @@ const dw = { x: 0, y: 0, d: 1 }, bg = Array.from({ length: 70 }, () => ({ x: Mat
 const dsize = () => { dw.d = Math.min(devicePixelRatio || 1, 2); dc.width = innerWidth * dw.d; dc.height = innerHeight * dw.d; dx.setTransform(dw.d, 0, 0, dw.d, 0, 0); }; dsize(); addEventListener('resize', dsize);
 const win = (t, a, b, fi = 0.9, fo = 0.9) => Math.max(0, Math.min(1, (t - a) / fi, (b - t) / fo));
 const heart = (u) => { const t = u * 6.2832; const r = Math.cos(4 * t); return [15 * r * Math.sin(t), -15 * r * Math.cos(t)]; };
-let t0 = null, skipAt = null, done = false, dl = 0; const born = performance.now();
+let t0 = null, skipAt = null, done = false, dl = 0; const born = performance.now(); if (/[?&]bg=1/.test(location.search) || (!window.__bdayMode && (() => { try { return localStorage.getItem('eb_noopen') === '1'; } catch (_) { return false; } })())) skipAt = born - 8000;
 ded.addEventListener('click', () => { if (skipAt === null) skipAt = performance.now(); });
 function dloop(now) {
   if (done) return; requestAnimationFrame(dloop);
@@ -1197,6 +1197,10 @@ function build() { if (built) return; built = true;
   row(seaI(), 'Sea reflection', 'The moon and the nearest petals shimmer softly in the water beneath each bouquet.', () => play('sea')); gin.lastChild.classList.add('secx');
   row(I((x,cx,cy)=>{glow(x,cx,cy,34,'rgba(255,120,60,.45)');glow(x,cx,cy-4,15,'rgba(255,200,120,.95)');x.fillStyle='rgba(255,140,70,.4)';x.fillRect(0,cy+10,72,26);line(x,cx-14,cy+16,cx+14,cy+16,'rgba(255,200,130,.8)',1.4);line(x,cx-8,cy+22,cx+8,cy+22,'rgba(255,200,130,.6)',1.2);}), 'Sunset', 'On the closing screen the sky turns to sunset, your moon hangs above the sea, and a golden sun slowly sinks until the water half covers it.', () => play('sunset'));
   row(wishI(), 'Wishes', 'Tap the empty sky and a small star opens, with a soft chime.', () => play('wish'));
+  { const on = () => { try { return localStorage.getItem('eb_noopen') !== '1'; } catch (_) { return true; } };
+    sec('settings', 'Small things you can change. They are remembered.');
+    row(wishI(), 'Opening intro \u00b7 ' + (on() ? 'on' : 'off'), 'Tap to turn the opening animation off or on. It is saved for next time.', () => { const n = on(); try { localStorage.setItem('eb_noopen', n ? '1' : '0'); } catch (_) { } const r = gin.querySelector('.row[data-op]'); if (r) r.querySelector('b').textContent = 'Opening intro \u00b7 ' + (n ? 'off' : 'on'); });
+    gin.lastChild.dataset.op = '1'; }
   sec('secrets, for Shams', 'Hidden things, only shown here because you asked.'); gin.lastChild.classList.add('secx');
   row(I((x,cx,cy)=>{glow(x,cx,cy,22,'rgba(255,200,100,.35)');for(let i=0;i<8;i++){const a=i*0.785;line(x,cx+Math.cos(a)*7,cy+Math.sin(a)*7,cx+Math.cos(a)*13,cy+Math.sin(a)*13,GOLD,1.3);}glow(x,cx,cy,7,'#fff1c0');}), 'Nine tiny suns', 'One small golden sun hides in the sky of every bouquet, in a different place each time. Tap it to find it. This jumps to the next one not found yet.', () => play('suns')); gin.lastChild.classList.add('secx');
   row(I((x,cx,cy)=>{glow(x,cx,cy,30,'rgba(255,190,100,.5)');x.fillStyle='#07050f';x.beginPath();x.arc(cx+3,cy,14,0,7);x.fill();x.strokeStyle='rgba(255,215,140,.8)';x.lineWidth=1.2;x.beginPath();x.arc(cx+3,cy,14,0,7);x.stroke();glow(x,cx-11,cy,6,'rgba(255,240,200,.9)');}), 'The eclipse', 'On the closing screen, press and hold the sun. The moon covers it and her name glows above the corona. Afterwards the moon leaves to the right and comes back from the top left to its place. Tap to see it.', () => play('eclipse')); gin.lastChild.classList.add('secx');
