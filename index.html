@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Flowers fade. The grace they carried stays.">
 <meta property="og:type" content="website"><meta property="og:title" content="Eternal Bloom"><meta property="og:description" content="Flowers fade. The grace they carried stays.">
@@ -41,6 +43,52 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
+<script>
+(function () {
+  try { if (localStorage.getItem('eb_pw') === '1') return; } catch (e) { }
+  window.__ebLocked = true;
+  var AR = '٠١٢٣٤٥٦٧٨٩', ok = function (raw) {
+    var t = String(raw || '').toLowerCase().replace(/[٠-٩]/g, function (c) { return AR.indexOf(c); }), nums = (t.match(/\d+/g) || []).map(Number);
+    if (nums.length && nums[0] > 31) nums.shift();
+    var june = /jun|يونيو|يونيه|حزيران/.test(t);
+    if (nums.length >= 2 && ((nums[0] === 5 && nums[1] === 6) || (nums[0] === 6 && nums[1] === 5))) return true;
+    return june && nums.indexOf(5) !== -1;
+  };
+  var css = 'html,body{margin:0;height:100%;background:#05060f;color:#f3ecf8;font-family:Georgia,"Times New Roman",serif}'
+    + '#eblk{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:0 8%;'
+    + 'background:radial-gradient(ellipse at 50% 38%,rgba(70,40,110,.35),rgba(5,6,15,0) 62%),#05060f}'
+    + '#eblk h1{margin:0;font-style:italic;font-weight:400;font-size:clamp(28px,8vw,44px);letter-spacing:.06em;text-shadow:0 0 22px rgba(215,185,255,.45)}'
+    + '#eblk p{margin:0;font-style:italic;font-size:clamp(15px,4.2vw,19px);letter-spacing:.08em;opacity:.7}'
+    + '#eblk .dt{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr}'
+    + '#eblk .dt span{font:italic 34px Georgia,serif;opacity:.7;line-height:1}'
+    + '#eblk input{width:66px;background:transparent;border:0;border-bottom:1px solid rgba(235,225,250,.55);color:#fff;text-align:center;font:italic 30px Georgia,serif;letter-spacing:.06em;padding:6px 2px;outline:none;border-radius:0;-moz-appearance:textfield}'
+    + '#eblk input::placeholder{color:rgba(235,225,250,.3)}'
+    + '#eblk button{background:transparent;border:1px solid rgba(235,225,250,.45);color:#f3ecf8;font:italic 17px Georgia,serif;letter-spacing:.14em;padding:9px 26px;border-radius:999px;cursor:pointer}'
+    + '#eblk .er{height:20px;font-size:15px;opacity:0;transition:opacity .4s;color:#ffd5e6}'
+    + '@keyframes ebsh{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}'
+    + '#eblk .st{position:absolute;width:2px;height:2px;border-radius:50%;background:#e8e4ff;animation:ebtw 3.4s ease-in-out infinite}@keyframes ebtw{0%,100%{opacity:.15}50%{opacity:.9}}';
+  var st = document.createElement('style'); st.textContent = css;
+  var host = document.documentElement, body = document.body;
+  (document.head || host).appendChild(st);
+  var box = document.createElement('div'); box.id = 'eblk';
+  var stars = ''; for (var i = 0; i < 46; i++) stars += '<i class="st" style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:' + (Math.random() * 3.4).toFixed(2) + 's"></i>';
+  box.innerHTML = stars + '<h1>Eternal Bloom</h1><p>enter your special day</p><div class="dt" id="ebdt"><input id="ebd" type="text" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="dd" aria-label="day"><span>/</span><input id="ebm" type="text" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="mm" aria-label="month"></div><div class="er" id="ebe">not quite, try again</div><button id="ebgo" type="button">open</button>';
+  body.appendChild(box);
+  var din = box.querySelector('#ebd'), min = box.querySelector('#ebm'), dt = box.querySelector('#ebdt'), er = box.querySelector('#ebe');
+  var fix = function (el) { el.value = el.value.replace(/[٠-٩]/g, function (c) { return AR.indexOf(c); }).replace(/\D/g, '').slice(0, 2); };
+  var go = function () {
+    if (ok(din.value + '/' + min.value)) { try { localStorage.setItem('eb_pw', '1'); } catch (e) { } location.reload(); return; }
+    er.style.opacity = 1; dt.style.animation = 'none'; void dt.offsetWidth; dt.style.animation = 'ebsh .4s'; setTimeout(function () { er.style.opacity = 0; }, 2200);
+  };
+  din.addEventListener('input', function () { fix(din); if (din.value.length === 2) min.focus(); });
+  min.addEventListener('input', function () { fix(min); if (min.value.length === 2 && din.value.length) go(); });
+  min.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !min.value) { din.focus(); } });
+  [din, min].forEach(function (el) { el.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); }); });
+  box.querySelector('#ebgo').addEventListener('click', go);
+  setTimeout(function () { try { din.focus(); } catch (e) { } }, 300);
+})();
+</script>
+
 <div id="dawn"></div>
 <div id="load">gathering the petals…</div>
 <div id="ui"><button id="prev" aria-label="Previous">&#8249;</button><button id="mode">Still Life</button><button id="next" aria-label="Next">&#8250;</button><button id="snd" aria-label="Sound" style="font-size:19px">&#9834;</button></div>
