@@ -973,11 +973,11 @@ const CLX = (() => { let z = 4242; const r = () => (z = (z * 1664525 + 101390422
     low: [{ t: 1, x: 0.1, y: 0.62, w: 0.55, sp: 0.000007, a: 0.9 }, { t: 0, x: 0.55, y: 0.6, w: 0.34, sp: 0.000009, a: 0.9 }, { t: 2, x: 0.85, y: 0.64, w: 0.5, sp: 0.000006, a: 0.8 }, { t: 1, x: 0.33, y: 0.645, w: 0.4, sp: 0.000005, a: 0.85 }, { t: 0, x: 0.72, y: 0.55, w: 0.28, sp: 0.00001, a: 0.8 }, { t: 2, x: 0.02, y: 0.56, w: 0.36, sp: 0.000008, a: 0.7 }]
   };
 })();
-function drawClouds(list, now, p, scaleY) {
+function drawClouds(list, now, p, scaleY, veil) {
   if (!CLS) CLS = buildClouds();
   const a0 = p < 0.5 ? 1 - p / 0.5 : 0, a1 = p < 0.5 ? p / 0.5 : 1 - (p - 0.5) / 0.5, a2 = p < 0.5 ? 0 : (p - 0.5) / 0.5, ws = [a0, a1, a2];
   cx.globalCompositeOperation = 'source-over';
-  list.forEach(c => { const cw = c.w * W, ch = cw * 0.5 * scaleY, x0 = ((c.x + now * c.sp) % 1.6 - 0.3) * W, y = c.y * H; ws.forEach((wt, k) => { if (wt <= 0.01) return; cx.globalAlpha = c.a * wt * (1 - 0.2 * p); cx.drawImage(CLS[c.t][k], x0 - cw / 2, y - ch, cw, ch); }); });
+  list.forEach(c => { const cw = c.w * W, ch = cw * 0.5 * scaleY, x0 = ((c.x + now * c.sp) % 1.6 - 0.3) * W, y = c.y * H; ws.forEach((wt, k) => { if (wt <= 0.01) return; cx.globalAlpha = c.a * wt * (1 - 0.2 * p) * (veil && window.__mv ? window.__mv(x0, y - ch / 2, cw * 0.4, ch * 0.4) : 1); cx.drawImage(CLS[c.t][k], x0 - cw / 2, y - ch, cw, ch); }); });
   cx.globalAlpha = 1;
 }
 const STS = Array.from({ length: 110 }, () => ({ x: rr(), y: rr() * 0.62, s: 0.4 + rr() * 1.1, ph: rr() * 6.3, a: 0.3 + rr() * 0.6 }));
@@ -1016,16 +1016,19 @@ function frame(now) { if (!run) return; raf = requestAnimationFrame(frame); if (
   const WD = W > H * 1.15, SM = WD ? 0.85 : 1, mr = m * 0.115 * SM, mx = W * (WD ? 0.15 : 0.28), my = Math.max(H * 0.19, mr * 1.2); window.__moonPos = { x: mx, y: my, r: mr }; cx.globalAlpha = 1 - (window.__moonHide || 0);
   cx.globalCompositeOperation = 'lighter'; const gx = mx - mr * 0.5, gy = my + mr * 0.2; let q = cx.createRadialGradient(gx, gy, 0, gx, gy, mr * 2.1); q.addColorStop(0, 'rgba(200,215,255,.26)'); q.addColorStop(0.3, 'rgba(190,210,255,.12)'); q.addColorStop(0.65, 'rgba(190,210,255,.03)'); q.addColorStop(1, 'rgba(190,210,255,0)'); cx.fillStyle = q; cx.beginPath(); cx.arc(gx, gy, mr * 2.1, 0, 6.3); cx.fill();
   cx.globalCompositeOperation = 'source-over'; cx.save(); cx.translate(mx, my); cx.rotate(-0.4); cx.drawImage(window.__moonSprite(40, 0), -mr * 1.5, -mr * 1.5, mr * 3, mr * 3); cx.restore(); cx.globalAlpha = 1;
+  if (p < 0.02 || window.__cs0 === undefined) window.__cs0 = T;
+  const mv = (x, y, bw, bh) => { const mp = window.__moonPos; if (!mp) return 1; const d = Math.hypot(Math.max(0, Math.abs(x - mp.x) - (bw || 0)), Math.max(0, Math.abs(y - mp.y) - (bh || 0))), wm = Math.pow(Math.max(0, 1 - d / (mp.r * 2.6)), 0.8), vl = 0.1 + 0.9 * Math.pow(Math.max(0, Math.sin(Math.max(0, T - (window.__cs0 || T)) * 6.2832 / 85)), 4); return 1 - wm * (1 - vl); };
+  window.__mv = mv;
   // evening clouds
   cx.globalCompositeOperation = 'lighter';
   CL.forEach(c => { const x0 = ((c.x + now * c.sp) % 1.4 - 0.2) * W, y0 = c.y * hz; cx.save(); cx.translate(x0, y0); cx.scale(1, c.h * 4); const rad = c.w * W * 0.5, gg = cx.createRadialGradient(0, 0, 0, 0, 0, rad); gg.addColorStop(0, rgb(c.c, c.a)); gg.addColorStop(1, rgb(c.c, 0)); cx.fillStyle = gg; cx.beginPath(); cx.arc(0, 0, rad, 0, 6.3); cx.fill(); cx.restore(); });
   // a few clouds drifting slowly across the evening sky, lit from below by the sun
   cx.globalCompositeOperation = 'source-over';
   CLD.forEach(c => { const x0 = ((c.x + now * c.sp) % 1.6 - 0.3) * W, y0 = c.y * hz, wC = c.w * W, body = mix([255, 176, 150], [86, 52, 112], Math.pow(p, 0.6)), warm = mix([255, 190, 120], [214, 96, 90], p), a = c.a * (1 - 0.25 * p);
-    c.pf.forEach(q => { const px = x0 + q.dx * wC, py = y0 + q.dy * wC, r = q.r * wC; cx.save(); cx.translate(px, py); cx.scale(1, 0.52);
-      let z = cx.createRadialGradient(0, 0, 0, 0, 0, r); z.addColorStop(0, rgb(body, a)); z.addColorStop(0.6, rgb(body, a * 0.55)); z.addColorStop(1, rgb(body, 0)); cx.fillStyle = z; cx.beginPath(); cx.arc(0, 0, r, 0, 6.3); cx.fill();
-      z = cx.createRadialGradient(0, r * 0.38, 0, 0, r * 0.38, r * 0.95); z.addColorStop(0, rgb(warm, a * 0.7)); z.addColorStop(1, rgb(warm, 0)); cx.fillStyle = z; cx.beginPath(); cx.arc(0, r * 0.38, r * 0.95, 0, 6.3); cx.fill(); cx.restore(); }); });
-  drawClouds(CLX.mid, now, p, 1);
+    c.pf.forEach(q => { const px = x0 + q.dx * wC, py = y0 + q.dy * wC, r = q.r * wC; const ak = a * mv(px, py); cx.save(); cx.translate(px, py); cx.scale(1, 0.52);
+      let z = cx.createRadialGradient(0, 0, 0, 0, 0, r); z.addColorStop(0, rgb(body, ak)); z.addColorStop(0.6, rgb(body, ak * 0.55)); z.addColorStop(1, rgb(body, 0)); cx.fillStyle = z; cx.beginPath(); cx.arc(0, 0, r, 0, 6.3); cx.fill();
+      z = cx.createRadialGradient(0, r * 0.38, 0, 0, r * 0.38, r * 0.95); z.addColorStop(0, rgb(warm, ak * 0.7)); z.addColorStop(1, rgb(warm, 0)); cx.fillStyle = z; cx.beginPath(); cx.arc(0, r * 0.38, r * 0.95, 0, 6.3); cx.fill(); cx.restore(); }); });
+  drawClouds(CLX.mid, now, p, 1, true);
   // sun: starts at a sunset height and sinks until the sea covers nine tenths of it
   const R = m * 0.075 * (1 + 0.22 * p), sx = W * 0.66, sy = hz + R * (0.5 - 0.3 * lift) - (1 - p) * R * 2.7, col = mix([255, 232, 178], [255, 138, 52], Math.pow(p, 0.7)); window.__sun = { x: sx, y: sy, R, hz };
   if (!shown && sy + R >= hz && msgEl) { shown = true; msgEl.style.opacity = '1'; }
