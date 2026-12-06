@@ -1013,7 +1013,7 @@ function frame(now) { if (!run) return; raf = requestAnimationFrame(frame); if (
   // stars
   STS.forEach(s => { const a = s.a * (0.2 + 0.8 * p) * (0.65 + 0.35 * Math.sin(T * 1.7 + s.ph)) * Math.max(0, 1 - s.y / 0.62 * 0.9); cx.fillStyle = `rgba(255,248,235,${a})`; cx.beginPath(); cx.arc(s.x * W, s.y * H, s.s, 0, 6.3); cx.fill(); });
   // moon (her birthday moon)
-  const SM = W > H * 1.15 ? 2.3 : 1, mr = m * 0.115 * SM, mx = W * (SM === 2.3 ? 0.21 : 0.28), my = Math.max(H * 0.19, mr * 1.2); window.__moonPos = { x: mx, y: my, r: mr }; cx.globalAlpha = 1 - (window.__moonHide || 0);
+  const WD = W > H * 1.15, SM = WD ? 0.85 : 1, mr = m * 0.115 * SM, mx = W * (WD ? 0.15 : 0.28), my = Math.max(H * 0.19, mr * 1.2); window.__moonPos = { x: mx, y: my, r: mr }; cx.globalAlpha = 1 - (window.__moonHide || 0);
   cx.globalCompositeOperation = 'lighter'; const gx = mx - mr * 0.5, gy = my + mr * 0.2; let q = cx.createRadialGradient(gx, gy, 0, gx, gy, mr * 2.1); q.addColorStop(0, 'rgba(200,215,255,.26)'); q.addColorStop(0.3, 'rgba(190,210,255,.12)'); q.addColorStop(0.65, 'rgba(190,210,255,.03)'); q.addColorStop(1, 'rgba(190,210,255,0)'); cx.fillStyle = q; cx.beginPath(); cx.arc(gx, gy, mr * 2.1, 0, 6.3); cx.fill();
   cx.globalCompositeOperation = 'source-over'; cx.save(); cx.translate(mx, my); cx.rotate(-0.4); cx.drawImage(window.__moonSprite(40, 0), -mr * 1.5, -mr * 1.5, mr * 3, mr * 3); cx.restore(); cx.globalAlpha = 1;
   // evening clouds
